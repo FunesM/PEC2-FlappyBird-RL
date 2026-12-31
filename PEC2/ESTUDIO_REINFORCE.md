@@ -97,3 +97,20 @@ Este es el caso con el rastro de producción real más fuerte y concreto de los 
 **Para contrastar:** DQN y REINFORCE tienen rastros de despliegue real bastante más ricos que Double DQN, cuya evidencia encontrada es casi enteramente de benchmark de investigación (ver sección 8 de su ficha).
 
 Fuentes: [Top-K Off-Policy Correction for a REINFORCE Recommender System (Google Research)](https://research.google/pubs/top-k-off-policy-correction-for-a-reinforce-recommender-system/) · [arXiv 1812.02353](https://arxiv.org/abs/1812.02353) · [Neural Architecture Search with Reinforcement Learning (arXiv 1611.01578)](https://arxiv.org/pdf/1611.01578) · [Mastering the game of Go with deep neural networks and tree search (Google Research)](https://research.google/pubs/mastering-the-game-of-go-with-deep-neural-networks-and-tree-search/)
+
+## 9. Nota sobre reproducibilidad (importante para la defensa oral)
+
+Los resultados de la sección 5 (reward_mean=18.29, score_mean=3.10) vienen de una única ejecución con `SEEDS[0] = 13`. Como verificación, se repitió exactamente el mismo entrenamiento (mismo código, misma semilla, mismos 50.000 episodios) y se obtuvo un resultado distinto:
+
+| Métrica | Ejecución original | Ejecución de verificación |
+|---|---|---|
+| Semilla | 13 | 13 (idéntica) |
+| Reward medio | 18.29 | 13.79 |
+| Score medio (tuberías) | 3.10 | 2.13 |
+| Duración media (pasos) | 165.99 | 129.99 |
+| Mejor checkpoint | episodio 49.750 | episodio 48.500 |
+| Tiempo de entrenamiento | 73.1 min | 59.7 min |
+
+**¿Por qué cambia el resultado con la misma semilla?** `set_global_seed` fija los generadores de números aleatorios de Python, NumPy y PyTorch, pero en PyTorch sobre CPU con varios hilos eso no basta para garantizar reproducibilidad bit a bit: operaciones como la acumulación de gradientes durante el backward pueden ejecutarse en distinto orden entre ejecuciones según cómo el runtime reparte el trabajo entre hilos, lo que introduce pequeñas diferencias numéricas que, en un proceso de entrenamiento largo y no lineal (50.000 pasos de actualización de una política), se amplifican hasta producir políticas finales distintas. Para eliminar esta fuente de variación haría falta forzar un modo determinista explícito (`torch.use_deterministic_algorithms(True)` y limitar el número de hilos), algo que no se activó en ninguna de las dos ejecuciones.
+
+**Qué implica esto para la entrega:** la conclusión cualitativa (REINFORCE por debajo de DQN y Double DQN en este presupuesto de episodios) se sostuvo en ambas ejecuciones, pero la magnitud exacta no — un cambio de ~25% en `score_mean` solo por repetir el entrenamiento. Es un buen argumento concreto, con números propios, para el punto que ya señala la respuesta 6.5 del notebook: con una sola semilla por algoritmo, ninguna de las comparaciones de esta PEC2 debería leerse como una diferencia garantizada entre métodos, sino como una única muestra de un proceso con varianza propia. Si se pregunta en la defensa oral, esta tabla sirve como evidencia directa y medida, no solo como advertencia teórica.

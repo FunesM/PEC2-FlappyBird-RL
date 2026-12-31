@@ -166,7 +166,7 @@ Esto es exactamente el tipo de resultado que **una sola ejecución no puede expl
 
 ### Limitaciones generales de todo el estudio
 
-1. Cada algoritmo se entrenó **una única vez**, con una única semilla — ninguna de las comparaciones (DQN vs DDQN, con/sin velocidad vertical, comparación final de los cuatro agentes) es estadísticamente robusta; son válidas como ilustración de esta ejecución concreta, no como conclusión general.
+1. Cada algoritmo se entrenó **una única vez**, con una única semilla — ninguna de las comparaciones (DQN vs DDQN, con/sin velocidad vertical, comparación final de los cuatro agentes) es estadísticamente robusta; son válidas como ilustración de esta ejecución concreta, no como conclusión general. Esto se comprobó de forma concreta, no solo teórica: se repitió el entrenamiento completo de REINFORCE con el mismo código y la misma semilla (`SEEDS[0] = 13`), y la segunda ejecución dio reward medio 13.79 y score medio 2.13, en vez de 18.29 y 3.10 — una diferencia de magnitud apreciable (~25% en score) sin cambiar ninguna línea de código ni la semilla. La causa es que fijar la semilla no basta para una reproducibilidad bit a bit en PyTorch sobre CPU con varios hilos (ver ficha `ESTUDIO_REINFORCE.md`, sección 9, para el detalle completo).
 2. Entrenamiento en **CPU**, sin búsqueda de hiperparámetros específica por algoritmo — se usaron los mismos valores razonables para los tres, lo que puede favorecer a unos más que a otros.
 3. El entorno no tiene límite máximo de pasos por episodio, por lo que agentes con políticas muy distintas acumulan tiempo de cómputo de forma desigual durante el entrenamiento (un agente mejor genera episodios más largos, que cuestan más tiempo de simulación).
 
